@@ -1,0 +1,49 @@
+Turbo Assembler	 Version 5.3	    11-04-25 09:17:05	    Page 1
+BCDTOB~1.ASM
+
+
+
+      1	0000			     STACK1 SEGMENT STACK
+      2	0000  40*(????)			    DW	  64 DUP(?)
+      3	0080			     STACK1 ENDS
+      4	0000			     CODE   SEGMENT
+      5					    ASSUME CS:CODE
+      6	0000  B0 97		     START:MOV	  AL,10010111B;97(十进制)
+      7	0002  8A D8			   MOV	  BL,AL;
+      8	0004  D0 EB D0 EB D0 EB	D0+	   SHR	  BL,4;
+      9	      EB
+     10
+     11					   ;以下将AL的高位翻6位，再让AL减去此部分
+     12	000C  D0 E3			   SHL	  BL,1;2倍
+     13	000E  8A CB			   MOV	  CL,BL;
+     14	0010  D0 E1			   SHL	  CL,1;4倍
+     15	0012  02 D9			   ADD	  BL,CL;6倍
+     16
+     17	0014  8A E0			   MOV	  AH,AL;
+     18	0016  2A E3			   SUB	  AH,BL;
+     19	0018  CD 21			   INT 21H;
+     20	001A			     CODE  ENDS
+     21					   END START
+Turbo Assembler	 Version 5.3	    11-04-25 09:17:05	    Page 2
+Symbol Table
+
+
+
+
+Symbol Name			  Type	 Value
+
+??DATE				  Text	 "11-04-25"
+??FILENAME			  Text	 "BCDTOB~1"
+??TIME				  Text	 "09:17:05"
+??VERSION			  Number 0503
+@CPU				  Text	 0101H
+@CURSEG				  Text	 CODE
+@FILENAME			  Text	 BCDTOB~1
+@WORDSIZE			  Text	 2
+START				  Near16 CODE:0000
+
+Groups & Segments		  Bit Size Align  Combine Class
+
+CODE				  16  001A Para	  none
+STACK1				  16  0080 Para	  Stack
+

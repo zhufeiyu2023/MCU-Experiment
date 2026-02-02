@@ -1,0 +1,287 @@
+Turbo Assembler	 Version 5.3	    11-04-25 14:13:31	    Page 1
+BCDTOB~2.ASM
+
+
+
+      1	0000			     STACK1  SEGMENT STACK
+      2	0000  40*(????)			     DW	64 DUP(?)
+      3	0080			     STACK1  ENDS
+      4	0000			     DATA    SEGMENT
+      5	0000  0A 0D 43 48 41 4E	47+  INPUT   DB	0AH,0DH,'CHANGE	THE PACKED BCD CODE TO THE DECIMAL NUMBERS',0AH,0DH
+      6	      45 20 54 48 45 20	50+
+      7	      41 43 4B 45 44 20	42+
+      8	      43 44 20 43 4F 44	45+
+      9	      20 54 4F 20 54 48	45+
+     10	      20 44 45 43 49 4D	41+
+     11	      4C 20 4E 55 4D 42	45+
+     12	      52 53 0A 0D
+     13	0035  49 46 20 59 4F 55	20+	     DB	'IF YOU	WANT TO	QUIT PLEASE PRESS Q OR q ......'
+     14	      57 41 4E 54 20 54	4F+
+     15	      20 51 55 49 54 20	50+
+     16	      4C 45 41 53 45 20	50+
+     17	      52 45 53 53 20 51	20+
+     18	      4F 52 20 71 20 2E	2E+
+     19	      2E 2E 2E 2E
+     20	0063  50 52 45 53 53 20	4F+	     DB	'PRESS OTHER KEY TO INPUT NUMBERS$'
+     21	      54 48 45 52 20 4B	45+
+     22	      59 20 54 4F 20 49	4E+
+     23	      50 55 54 20 4E 55	4D+
+     24	      42 45 52 53 24
+     25	0084  0A 0D 49 4E 50 55	54+  INPUT1  DB	0AH,0DH,'INPUT a BCD CODE LIKE "10010111B":',0AH,0DH,'$'
+     26	      20 61 20 42 43 44	20+
+     27	      43 4F 44 45 20 4C	49+
+     28	      4B 45 20 22 31 30	30+
+     29	      31 30 31 31 31 42	22+
+     30	      3A 0A 0D 24
+     31	00AB  0A*(00)		     BUF1    DB	10 DUP(0)
+     32	00B5  ??		     BUF     DB	?		    ;存放输入的数据
+     33	00B6  14		     BUF2    DB	20		    ;字符缓冲区
+     34	00B7  ??			     DB	?
+     35	00B8  14*(00)			     DB	20 DUP(0)
+     36	00CC  0A*(00)		     BUF0    DB	10 DUP(0)	    ;输入的有效字符串
+     37	00D6  02		     DAT     DB	2
+     38	00D7  0A 0D 54 48 45 20	20+  OUTPUT  DB	0AH,0DH,'THE  NUMBER CHANGED INTO IS(D)	:',0AH,0DH,				    +
+     39	      4E 55 4D 42 45 52	20+  '$';用十进制表达产生的16进制数字，便于展示
+     40	      43 48 41 4E 47 45	44+
+     41	      20 49 4E 54 4F 20	49+
+     42	      53 28 44 29 20 3A	0A+
+     43	      0D 24
+     44	00FC  49 4E 50 55 54 20	45+  ERROR_MESS	DB 'INPUT ERROR!',0AH,0DH,'$'
+     45	      52 52 4F 52 21 0A	0D+
+     46	      24
+     47	010B  ??		     SIGN    DB	?		    ;是否借书输入数据处理标记
+     48	010C  ??		     SIGN0   DB	?		    ;是否出错
+     49	010D			     DATA    ENDS
+     50	0000			     CODE    SEGMENT
+     51						ASSUME CS:CODE,DS:DATA,SS:STACK1
+     52	0000  B8 0000s		     START:   MOV	AX,DATA
+     53	0003  8E D8			      MOV	DS,AX
+     54	0005  BA 0000r		     L0:      LEA	DX,INPUT    ;输入提示
+     55	0008  B4 09			      MOV	AH,9;输出DX对应地址的内容
+     56	000A  CD 21			      INT	21H
+     57	000C  B4 08			      MOV	AH,08H;单字符输入功能，送入AL；
+Turbo Assembler	 Version 5.3	    11-04-25 14:13:31	    Page 2
+BCDTOB~2.ASM
+
+
+
+     58	000E  CD 21			      INT	21H
+     59	0010  3C 51			      CMP	AL,'Q'
+     60	0012  74 5F			      JE	EXIT
+     61	0014  3C 71			      CMP	AL,'q'
+     62	0016  74 5B			      JE	EXIT
+     63	0018  BB 00B5r		     reinput: LEA	BX, buf
+     64	001B  C6 06 010Br 00		      MOV	SIGN,0
+     65	0020  C6 06 010Cr 00		      MOV	SIGN0,0
+     66	0025  BA 0084r			      LEA	DX,INPUT1    ;输入提示
+     67	0028  B4 09			      MOV	AH,9
+     68	002A  CD 21			      INT	21H
+     69	002C  BA 00B6r			      LEA	DX,BUF2
+     70	002F  B4 0A			      MOV	AH,10
+     71	0031  CD 21			      INT	21H
+     72	0033  BF 00B8r			      LEA	DI,BUF2+2
+     73	0036  BE 00CCr		     A:	      LEA	SI,BUF0	    ;开始处理输入数据
+     74	0039  B9 0000			      MOV	CX,0
+     75	003C  8A 15		     NEXT:    MOV	DL,[DI]
+     76	003E  47			      INC	DI
+     77	003F  80 FA 62			      CMP	DL,'b'
+     78	0042  75 07			      JNE	AA
+     79	0044  FE 06 010Br	     B1:      INC	SIGN
+     80	0048  EB 0C 90			      JMP	A0
+     81	004B  80 FA 42		     AA:      CMP	DL,'B'
+     82	004E  74 F4			      JE	B1
+     83	0050  88 14			      MOV	[SI],DL
+     84	0052  46			      INC	SI
+     85	0053  41			      INC	CX
+     86	0054  EB E6			      JMP	NEXT
+     87	0056  BE 00CCr		     A0:      LEA	SI,BUF0
+     88	0059  8B E9			      MOV	BP,CX
+     89	005B  E8 0048			      CALL	F2T2
+     90	005E  80 3E 010Cr FF		      CMP	SIGN0,-1
+     91	0063  74 13			      JE	ET
+     92	0065  88 07			      MOV	[BX],AL
+     93	0067  83 C3 01			      ADD	BX,1
+     94	006A  80 3E 010Br 01	     A1:      CMP	SIGN,1
+     95	006F  74 10			      JE	END0
+     96	0071  EB C3			      JMP	A
+     97	0073  B8 4C00		     EXIT:    MOV	AX,4C00H
+     98	0076  CD 21			      INT	21H
+     99	0078  BA 00FCr		     ET:     LEA       DX,ERROR_MESS ;出错提示
+    100	007B  B4 09			       MOV	 AH,9
+    101	007D  CD 21			      INT	21H
+    102	007F  EB 97			      JMP	REINPUT
+    103	0081  8A D8		     END0:    MOV	BL,AL ;
+    104	0083  D0 EB D0 EB D0 EB	D0+	     SHR       BL,4 ;	 获得AL后四位
+    105	      EB
+    106	008B  D0 E3			     SHL    BL,1; AL后4位2倍
+    107	008D  8A CB			     MOV    CL,BL;
+    108	008F  D0 E1			     SHL    CL,1;4倍
+    109	0091  02 D9			     ADD    BL,CL;6倍
+    110
+    111	0093  8A E0			     MOV    AH,AL;
+    112	0095  2A E3			     SUB    AH,BL;将原2位BCD码理解为8位二进制数，减去其高四位的6倍
+    113	0097  BA 00D7r			     LEA       DX,OUTPUT;送入首地址
+    114	009A  8A CC			     MOV       CL,AH
+Turbo Assembler	 Version 5.3	    11-04-25 14:13:31	    Page 3
+BCDTOB~2.ASM
+
+
+
+    115	009C  B4 09			     MOV       AH,9;输出指令
+    116	009E  CD 21			     INT       21H
+    117
+    118	00A0  E8 0037			     CALL      F2T10
+    119	00A3  E9 FF5F			     JMP       L0
+    120				     ;******************************************
+    121				     ;	       转化为2进制子程序			    *
+    122				     ;	  入口：SI-要转化的字符串首地址		      *
+    123				     ;		CX-十进制位数					  *
+    124				     ;	  出口：AL-转化为的二进制数		    *
+    125				     ;*****************************************
+    126	00A6			     F2T2     PROC
+    127	00A6  52			      PUSH	DX
+    128	00A7  53			      PUSH	BX
+    129	00A8  B8 0000			      MOV	AX,0
+    130	00AB  8A 1C			      MOV	BL,[SI]
+    131	00AD  80 FB 2B			      CMP	BL,'+'
+    132	00B0  75 04			      JNZ	R1
+    133	00B2  49			      DEC	CX
+    134	00B3  46		     NEXT1:   INC	SI
+    135	00B4  8A 1C			      MOV	BL,[SI]
+    136	00B6  80 FB 30		     R1:      CMP	BL,30H
+    137	00B9  72 18			      JB	D1
+    138	00BB  80 FB 39			      CMP	BL,39H
+    139	00BE  77 13			      JA	D1
+    140	00C0  80 EB 30			      SUB	BL,30H
+    141	00C3  F6 26 00D6r		      MUL	DAT
+    142	00C7  70 0A			      JO	D1
+    143	00C9  02 C3			      ADD	AL,BL
+    144	00CB  72 06			      JC	D1
+    145	00CD  49			      DEC	CX
+    146	00CE  75 E3			      JNE	NEXT1
+    147	00D0  5B		     QQ:      POP	BX
+    148	00D1  5A			      POP	DX
+    149	00D2  C3			      RET
+    150	00D3  C6 06 010Cr FF	     D1:      MOV	SIGN0,-1
+    151	00D8  EB F6			      JMP	QQ
+    152	00DA			     F2T2     ENDP
+    153				     ;*************************************
+    154				     ; 二进制转化为十进制子程序		  *
+    155				     ;入口 CL：要转化的二进制数据   *
+    156				     ;					  *
+    157				     ;出口：BUF1：存放转化为的十进制字符串	  *
+    158				     ;			    *
+    159				     ;*************************************
+    160	00DA			     F2T10    PROC
+    161	00DA  53			      PUSH	BX
+    162	00DB  52			      PUSH	DX
+    163	00DC  56			      PUSH	SI
+    164	00DD  50			      PUSH	AX
+    165	00DE  BE 00ABr			      LEA	SI,BUF1
+    166	00E1  BB 000A			      MOV	BX,10
+    167	00E4  B5 00			      MOV	CH,0
+    168	00E6  8B C1			      MOV	AX,CX
+    169	00E8  E8 000F			      CALL	RADIX1
+    170	00EB  C6 04 24			      MOV	[SI],BYTE PTR '$'
+    171	00EE  BA 00ABr			      MOV	DX,OFFSET BUF1
+Turbo Assembler	 Version 5.3	    11-04-25 14:13:31	    Page 4
+BCDTOB~2.ASM
+
+
+
+    172	00F1  B4 09			      MOV	AH,9
+    173	00F3  CD 21			      INT	21H
+    174	00F5  58			      POP	AX
+    175	00F6  5E			      POP	SI
+    176	00F7  5A			      POP	DX
+    177	00F8  5B			      POP	BX
+    178	00F9  C3			      RET
+    179	00FA			     F2T10    ENDP
+    180				     ;*************************************
+    181				     ; 进制转换处理程序			*
+    182				     ;入口：AX：要转化的二进制程序  *
+    183				     ;	    BX：要转化成BX进制的数据 *
+    184				     ;			      *
+    185				     ;					    *
+    186				     ;*************************************
+    187	00FA			     RADIX1   PROC
+    188	00FA  51			      PUSH	CX
+    189	00FB  52			      PUSH	DX
+    190	00FC  B9 0000			      MOV	CX,0
+    191	00FF  BA 0000		     LOP1:    MOV	DX,0
+    192	0102  F7 F3			      DIV	BX
+    193	0104  52			      PUSH	DX
+    194	0105  41			      INC	CX
+    195	0106  0B C0			      OR	AX,AX
+    196	0108  75 F5			      JNE	LOP1
+    197	010A  58		     LOP2:    POP	AX
+    198	010B  3C 0A			      CMP	AL,10
+    199	010D  72 02			      JB	L1
+    200	010F  04 07			      ADD	AL,7
+    201	0111  04 30		     L1:      ADD	AL,30H
+    202	0113  88 04			      MOV	[SI],AL
+    203	0115  46			      INC	SI
+    204	0116  49			      DEC	CX
+    205	0117  75 F1			      JNE	LOP2
+    206	0119  5A			      POP	DX
+    207	011A  59			      POP	CX
+    208	011B  C3			      RET
+    209	011C			     RADIX1   ENDP
+    210	011C			     CODE     ENDS
+    211					      END	START
+Turbo Assembler	 Version 5.3	    11-04-25 14:13:31	    Page 5
+Symbol Table
+
+
+
+
+Symbol Name			  Type	 Value
+
+??DATE				  Text	 "11-04-25"
+??FILENAME			  Text	 "BCDTOB~2"
+??TIME				  Text	 "14:13:31"
+??VERSION			  Number 0503
+@CPU				  Text	 0101H
+@CURSEG				  Text	 CODE
+@FILENAME			  Text	 BCDTOB~2
+@WORDSIZE			  Text	 2
+A				  Near16 CODE:0036
+A0				  Near16 CODE:0056
+A1				  Near16 CODE:006A
+AA				  Near16 CODE:004B
+B1				  Near16 CODE:0044
+BUF				  Byte	 DATA:00B5
+BUF0				  Byte	 DATA:00CC
+BUF1				  Byte	 DATA:00AB
+BUF2				  Byte	 DATA:00B6
+D1				  Near16 CODE:00D3
+DAT				  Byte	 DATA:00D6
+END0				  Near16 CODE:0081
+ERROR_MESS			  Byte	 DATA:00FC
+ET				  Near16 CODE:0078
+EXIT				  Near16 CODE:0073
+F2T10				  Near16 CODE:00DA
+F2T2				  Near16 CODE:00A6
+INPUT				  Byte	 DATA:0000
+INPUT1				  Byte	 DATA:0084
+L0				  Near16 CODE:0005
+L1				  Near16 CODE:0111
+LOP1				  Near16 CODE:00FF
+LOP2				  Near16 CODE:010A
+NEXT				  Near16 CODE:003C
+NEXT1				  Near16 CODE:00B3
+OUTPUT				  Byte	 DATA:00D7
+QQ				  Near16 CODE:00D0
+R1				  Near16 CODE:00B6
+RADIX1				  Near16 CODE:00FA
+REINPUT				  Near16 CODE:0018
+SIGN				  Byte	 DATA:010B
+SIGN0				  Byte	 DATA:010C
+START				  Near16 CODE:0000
+
+Groups & Segments		  Bit Size Align  Combine Class
+
+CODE				  16  011C Para	  none
+DATA				  16  010D Para	  none
+STACK1				  16  0080 Para	  Stack
+

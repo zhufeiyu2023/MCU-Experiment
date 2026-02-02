@@ -1,0 +1,65 @@
+Turbo Assembler	 Version 5.3	    10-28-25 15:17:35	    Page 1
+copydata.asm
+
+
+
+      1	0000			     DATA SEGMENT
+      2	0000  48 65 6C 6C 6F 20	41+  BUF1  DB 'Hello Are You $'
+      3	      72 65 20 59 6F 75	20+
+      4	      24
+      5	      =000F		     COUNT EQU $-BUF1
+      6	000F  14*(??)		     BUF2 DB 20	DUP(?)
+      7	0023			     DATA ENDS
+      8
+      9	0000			     STACK1 SEGMENT STACK
+     10	0000  14*(??)			    DB		  20 DUP(?)
+     11	0014			     STACK1 ENDS
+     12
+     13
+     14	0000			     CODE SEGMENT
+     15						ASSUME DS:DATA,SS:STACK1,CS:CODE
+     16	0000  B8 0000s		     START: MOV	AX,DATA
+     17	0003  8E D8			    MOV	DS,AX
+     18	0005  BE 0000r			    MOV	SI,OFFSET BUF1;将源地址送到SI寄存器
+     19	0008  BF 000Fr			    MOV	DI,OFFSET BUF2;将目标地址送到DI寄存器
+     20	000B  B9 000F			    MOV	CX,COUNT;将源数据串长度送到CX寄存器
+     21	000E  8A 04		     L1:    MOV	AL,[SI];将源地址解引用后的数据送到AL寄存器
+     22	0010  88 05			    MOV	[DI],AL;将AL寄存器内的数据写入DI寄存器存储的地址
+     23	0012  46			    INC	SI;源地址加1
+     24	0013  47			    INC	DI;目标地址加1
+     25	0014  49			    DEC	CX;计数器减少1
+     26	0015  75 F7			    JNZ	L1;若CX>0则继续循环
+     27	0017  B8 4C00		     EXIT:  MOV	AX,4C00H
+     28	001A  CD 21			    INT	21H
+     29
+     30	001C			     CODE   ENDS
+     31					    END	START
+Turbo Assembler	 Version 5.3	    10-28-25 15:17:35	    Page 2
+Symbol Table
+
+
+
+
+Symbol Name			  Type	 Value
+
+??DATE				  Text	 "10-28-25"
+??FILENAME			  Text	 "copydata"
+??TIME				  Text	 "15:17:35"
+??VERSION			  Number 0503
+@CPU				  Text	 0101H
+@CURSEG				  Text	 CODE
+@FILENAME			  Text	 COPYDATA
+@WORDSIZE			  Text	 2
+BUF1				  Byte	 DATA:0000
+BUF2				  Byte	 DATA:000F
+COUNT				  Number 000F
+EXIT				  Near16 CODE:0017
+L1				  Near16 CODE:000E
+START				  Near16 CODE:0000
+
+Groups & Segments		  Bit Size Align  Combine Class
+
+CODE				  16  001C Para	  none
+DATA				  16  0023 Para	  none
+STACK1				  16  0014 Para	  Stack
+

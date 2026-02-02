@@ -1,0 +1,65 @@
+Turbo Assembler	 Version 5.3	    11-11-25 12:02:28	    Page 1
+IO.asm
+
+
+
+      1	0000			     DATA     SEGMENT
+      2	      =0290		     OUTPORT1	   EQU	  290H
+      3	      =02A0		     OUTPORT2	   EQU	  2A0H
+      4	0000			     DATA     ENDS
+      5	0000			     CODE     SEGMENT
+      6						 ASSUME	CS:CODE,DS:DATA
+      7	0000  B8 0000s		     START:   MOV	AX,DATA
+      8	0003  8E D8			      MOV	DS,AX
+      9	0005  BA 0290		     CNG:     MOV	DX,OUTPORT1;将端口地址290H送入DX
+     10	0008  EE			      OUT	DX,AL;将AL寄存器的内容输出到DX指定的端口
+     11	0009  E8 0013			      CALL	DELAY	     ;调延时子程序
+     12	000C  BA 02A0			      MOV	DX,OUTPORT2
+     13	000F  EE			      OUT	DX,AL
+     14	0010  E8 000C			      CALL	DELAY	     ;调延时子程序
+     15	0013  B4 01			      MOV	AH,1
+     16	0015  CD 16			      INT	16H;字符输入检测，若有字符输入，ZF置为0
+     17	0017  74 EC			      JE	CNG;若有字符输入(ZF为0)则结束程序(无字符键入跳转到CNG)
+     18	0019  B4 4C			      MOV	AH,4CH
+     19	001B  B0 00			      MOV	AL,0H
+     20	001D  CD 21			      INT	21H;带返回码0结束(AH=4CH时，采用AL为自定义返回码)
+     21	001F			     DELAY    PROC	;延时子程序，NEAR表示段内调用，FAR表示段间调用
+     22	001F  BB 00C8			      MOV	BX,200;设置外层循环计数器(200)
+     23	0022  B9 0000		     LLL:     MOV	CX,0;设置内层循环计数器(65536)
+     24	0025  49		     LL:      DEC	CX;CX=CX-1;(当CX==0时(CX-1)为65535(0FFFFH))
+     25	0026  75 FD			      JNZ	LL   ;上两行代码与LOOP LL等效
+     26	0028  4B			      DEC	BX   ;BX=BX-1;
+     27	0029  75 F7			      JNE	LLL   ;若BX!=0(ZF==1)则跳转到LLL段
+     28	002B  C3			      RET;return
+     29	002C			     DELAY    ENDP;延时子程序结束
+     30	002C			     CODE     ENDS
+     31					      END	START
+Turbo Assembler	 Version 5.3	    11-11-25 12:02:28	    Page 2
+Symbol Table
+
+
+
+
+Symbol Name			  Type	 Value
+
+??DATE				  Text	 "11-11-25"
+??FILENAME			  Text	 "IO	  "
+??TIME				  Text	 "12:02:28"
+??VERSION			  Number 0503
+@CPU				  Text	 0101H
+@CURSEG				  Text	 CODE
+@FILENAME			  Text	 IO
+@WORDSIZE			  Text	 2
+CNG				  Near16 CODE:0005
+DELAY				  Near16 CODE:001F
+LL				  Near16 CODE:0025
+LLL				  Near16 CODE:0022
+OUTPORT1			  Number 0290
+OUTPORT2			  Number 02A0
+START				  Near16 CODE:0000
+
+Groups & Segments		  Bit Size Align  Combine Class
+
+CODE				  16  002C Para	  none
+DATA				  16  0000 Para	  none
+

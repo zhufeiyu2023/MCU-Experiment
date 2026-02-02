@@ -1,0 +1,51 @@
+Turbo Assembler	 Version 5.3	    11-18-25 08:34:12	    Page 1
+input.asm
+
+
+
+      1				     ;输入
+      2	      =02A0		     ls244	  equ 2a0h
+      3	0000			     code segment
+      4					 assume	cs:code
+      5	0000  BA 02A0		     start:mov dx,ls244	       ;从2A0输入一数据
+      6	0003  EC			 in al,dx;dx->al
+      7	0004  8A D0			 mov dl,al	    ;将所读数据保存在DL中
+      8	0006  B4 02			 mov ah,02;
+      9	0008  CD 21			 int 21h	    ;显示字符DL（ah==02和int 21H显示DL);
+     10	000A  B2 0D			 mov dl,0dh	    ;显示回车符
+     11	000C  CD 21			 int 21h
+     12	000E  B2 0A			 mov dl,0ah	    ;显示换行符
+     13	0010  CD 21			 int 21h
+     14	0012  B4 06			 mov ah,06	    ;是否有键按下，若有键按下，ZF=0且AL=按键的ASCII码
+     15	0014  B2 FF			 mov dl,0ffh	    ;直接控制台输入
+     16	0016  CD 21			 int 21h
+     17	0018  75 02			 jnz exit	    ;ZF=0(有键按下)则跳转
+     18	001A  74 E4			 jz start	    ;若无(ZF!=0),则转start
+     19	001C  B4 4C		     exit: mov ah,4ch	      ;以AL为返回码返回
+     20	001E  CD 21			 int 21h
+     21	0020			     code  ends
+     22				     end start
+Turbo Assembler	 Version 5.3	    11-18-25 08:34:12	    Page 2
+Symbol Table
+
+
+
+
+Symbol Name			  Type	 Value
+
+??DATE				  Text	 "11-18-25"
+??FILENAME			  Text	 "input	  "
+??TIME				  Text	 "08:34:12"
+??VERSION			  Number 0503
+@CPU				  Text	 0101H
+@CURSEG				  Text	 CODE
+@FILENAME			  Text	 INPUT
+@WORDSIZE			  Text	 2
+EXIT				  Near16 CODE:001C
+LS244				  Number 02A0
+START				  Near16 CODE:0000
+
+Groups & Segments		  Bit Size Align  Combine Class
+
+CODE				  16  0020 Para	  none
+

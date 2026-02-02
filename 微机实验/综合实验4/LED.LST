@@ -1,0 +1,137 @@
+Turbo Assembler	 Version 5.3	    12-02-25 09:17:23	    Page 1
+LED.asm
+
+
+
+      1	0000			     DATA SEGMENT
+      2	      =028A		     IO8255A EQU 28AH
+      3	      =028B		     IO8255B EQU 28BH
+      4	      =0288		     IO8255C EQU 288H
+      5	0000  3F 06 5B 4F 66 6D	7D+  LED DB 3FH,06H,5BH,4FH,66H,6DH,7DH,07H,7FH,6FH;
+      6	      07 7F 6F
+      7	000A  00 00		     BUFFER1 DB	0,0
+      8	000C  ????		     BZ	DW ?
+      9	000E			     DATA ENDS
+     10
+     11	0000			     CODE SEGMENT
+     12				     ASSUME CS:CODE,DS:DATA
+     13	0000  B8 0000s		     START:MOV AX,DATA
+     14	0003  8E D8			   MOV DS,AX
+     15	0005  BA 028B			   MOV DX,IO8255B
+     16	0008  B0 80			   MOV AL,10000000B;
+     17	000A  EE			   OUT DX,AL;写入控制字
+     18	000B  BF 000Ar			   LEA DI,BUFFER1;送入BUFFER1首地址
+     19
+     20	000E  B9 0030		     LOOP1:MOV CX,030H
+     21	0011  B7 02		     LOOP2:MOV BH,02
+     22
+     23	0013  88 3E 000Cr	     III:  MOV BYTE PTR	BZ,BH;令(BZ)=2;
+     24
+     25	0017  57			   PUSH	DI
+     26	0018  4F			   DEC DI
+     27	0019  03 3E 000Cr		   ADD DI,BZ;
+     28	001D  8A 1D			   MOV BL,[DI];按照BZ的偏移量设置BL
+     29	001F  5F			   POP DI;
+     30					   ;BL=（BUFFER1首地址-1+BZ)
+     31	0020  B7 00			   MOV BH,0;
+     32	0022  BE 0000r			   LEA SI,LED
+     33	0025  03 F3			   ADD SI,BX;
+     34	0027  8A 04			   MOV AL,BYTE PTR[SI];按照BX的偏移量设置AL
+     35					   ;AL=(LED首地址+BX)
+     36
+     37
+     38	0029  BA 0288			   MOV DX,IO8255C
+     39	002C  EE			   OUT DX,AL;8255C显示LED
+     40
+     41	002D  A0 000Cr			   MOV AL,BYTE PTR BZ
+     42	0030  BA 028A			   MOV DX,IO8255A
+     43	0033  EE			   OUT DX,AL;8255A显示BZ;
+     44
+     45	0034  51			   PUSH	CX;保存CX值
+     46	0035  B9 0064			   MOV CX,100;
+     47	0038  E2 FE		     DELAY:LOOP	DELAY;延时100次
+     48	003A  59			   POP CX;弹出CX值
+     49
+     50	003B  B0 00			   MOV AL,00H;
+     51	003D  EE			   OUT DX,AL;8255C显示为0
+     52
+     53	003E  8A 3E 000Cr		   MOV BH,BYTE PTR BZ;令(BH)=2;
+     54	0042  D0 EF			   SHR BH,1;(BH)=(BH)>>1;
+     55
+     56	0044  75 CD			   JNZ III;若BH!=0,继续循环
+     57
+Turbo Assembler	 Version 5.3	    12-02-25 09:17:23	    Page 2
+LED.asm
+
+
+
+     58	0046  E2 C9			   LOOP	LOOP2;延时30次
+     59
+     60	0048  8B 05			   MOV AX,WORD PTR[DI];BUFFER首地址解引用的值
+     61
+     62	004A  80 FC 09			   CMP AH,09;若BUFFER高位不等于9或BUFFER低位不等于9，跳转到SET
+     63	004D  75 0E			   JNZ SET
+     64	004F  3C 09			   CMP AL,09;
+     65	0051  75 0A			   JNZ SET
+     66
+     67	0053  B8 0000			   MOV AX,0
+     68	0056  88 05			   MOV [DI],AL
+     69	0058  88 65 01			   MOV [DI+1],AH;将BUFFER全部置为0
+     70	005B  EB B1			   JMP LOOP1;否则跳转到LOOP1
+     71
+     72
+     73	005D  B4 01		     SET:  MOV AH,01
+     74	005F  CD 16			   INT 16H
+     75	0061  75 0C			   JNE EXIT;若有输入则退出
+     76	0063  8B 05			   MOV AX,WORD PTR [DI]	 ;按照BX的偏移量设置AL
+     77
+     78	0065  FE C0			   INC AL
+     79	0067  37			   AAA;非压缩二进制转BCD;
+     80	0068  88 05			   MOV [DI],AL
+     81	006A  88 65 01			   MOV [DI+1],AH;将BUFFER置位
+     82	006D  EB 9F			   JMP LOOP1;
+     83
+     84	006F  BA 028A		     EXIT: MOV DX,IO8255A;退出
+     85	0072  B0 00			   MOV AL,0
+     86	0074  EE			   OUT DX,AL;
+     87	0075  B4 4C			   MOV AH,4CH
+     88	0077  CD 21			   INT 21H
+     89
+     90
+     91	0079			     CODE ENDS
+     92				     END START
+Turbo Assembler	 Version 5.3	    12-02-25 09:17:23	    Page 3
+Symbol Table
+
+
+
+
+Symbol Name			  Type	 Value
+
+??DATE				  Text	 "12-02-25"
+??FILENAME			  Text	 "LED	  "
+??TIME				  Text	 "09:17:23"
+??VERSION			  Number 0503
+@CPU				  Text	 0101H
+@CURSEG				  Text	 CODE
+@FILENAME			  Text	 LED
+@WORDSIZE			  Text	 2
+BUFFER1				  Byte	 DATA:000A
+BZ				  Word	 DATA:000C
+DELAY				  Near16 CODE:0038
+EXIT				  Near16 CODE:006F
+III				  Near16 CODE:0013
+IO8255A				  Number 028A
+IO8255B				  Number 028B
+IO8255C				  Number 0288
+LED				  Byte	 DATA:0000
+LOOP1				  Near16 CODE:000E
+LOOP2				  Near16 CODE:0011
+SET				  Near16 CODE:005D
+START				  Near16 CODE:0000
+
+Groups & Segments		  Bit Size Align  Combine Class
+
+CODE				  16  0079 Para	  none
+DATA				  16  000E Para	  none
+

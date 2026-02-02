@@ -1,0 +1,52 @@
+Turbo Assembler	 Version 5.3	    11-04-25 09:03:34	    Page 1
+BCDtoBin.asm
+
+
+
+      1	0000			     STACK1   SEGMENT STACK
+      2	0000  40*(????)			      DW      64 DUP(?)	;64字节空间
+      3	0080			     STACK1   ENDS
+      4	0000			     CODE     SEGMENT
+      5						ASSUME	  CS:CODE
+      6	0000  B0 97		     START:	MOV	  AL,10010111B ;97(十进制)
+      7	0002  8A D8				MOV	  BL,AL
+      8						;MOV	   CL,4;
+      9	0004  D0 EB D0 EB D0 EB	D0+		SHR	  BL,4;BCD码高四位移动到低四位中
+     10	      EB
+     11
+     12	000C  02 DB				ADD	  BL,BL;BL*=2;
+     13	000E  8A CB				MOV	  CL,BL;*2;
+     14	0010  D0 E3 D0 E3			SHL	  BL,2;	*8;
+     15	0014  02 D9				ADD	  BL,CL;  将BCD码高四位乘以10，结果放于BL中
+     16
+     17	0016  8A C8				MOV	  CL,AL;
+     18	0018  80 E1 0F				AND	  CL,0FH;掩码取BCD码低四位
+     19	001B  8A E1				MOV	  AH,CL;
+     20	001D  02 E3				ADD	  AH,BL;
+     21	001F  CD 21				INT	  21H;
+     22
+     23	0021			     CODE	ENDS
+     24						END	 START
+Turbo Assembler	 Version 5.3	    11-04-25 09:03:34	    Page 2
+Symbol Table
+
+
+
+
+Symbol Name			  Type	 Value
+
+??DATE				  Text	 "11-04-25"
+??FILENAME			  Text	 "BCDtoBin"
+??TIME				  Text	 "09:03:34"
+??VERSION			  Number 0503
+@CPU				  Text	 0101H
+@CURSEG				  Text	 CODE
+@FILENAME			  Text	 BCDTOBIN
+@WORDSIZE			  Text	 2
+START				  Near16 CODE:0000
+
+Groups & Segments		  Bit Size Align  Combine Class
+
+CODE				  16  0021 Para	  none
+STACK1				  16  0080 Para	  Stack
+
